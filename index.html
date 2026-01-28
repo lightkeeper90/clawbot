@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$CLAWBOT - The Punch Protocol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --neon-orange: #ff6b00;
+            --neon-green: #39ff14;
+            --neon-pink: #ff1493;
+            --deep-ocean: #0a0a1a;
+            --abyss: #050510;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: var(--abyss);
+            color: white;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Animated gradient background */
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(0, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255, 0, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 107, 0, 0.1) 0%, transparent 60%),
+                linear-gradient(180deg, var(--abyss) 0%, var(--deep-ocean) 50%, #0f0f2a 100%);
+            z-index: -2;
+        }
+
+        /* Grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: grid-scroll 20s linear infinite;
+        }
+
+        @keyframes grid-scroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .logo-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .mantis-emoji {
+            font-size: clamp(80px, 20vw, 180px);
+            filter: drop-shadow(0 0 30px var(--neon-cyan)) drop-shadow(0 0 60px var(--neon-magenta));
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { 
+                filter: drop-shadow(0 0 30px var(--neon-cyan)) drop-shadow(0 0 60px var(--neon-magenta));
+                transform: scale(1);
+            }
+            50% { 
+                filter: drop-shadow(0 0 50px var(--neon-cyan)) drop-shadow(0 0 100px var(--neon-magenta)) drop-shadow(0 0 150px var(--neon-orange));
+                transform: scale(1.05);
+            }
+        }
+
+        .title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 15vw, 12rem);
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta), var(--neon-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            position: relative;
+            animation: title-flicker 4s infinite;
+        }
+
+        @keyframes title-flicker {
+            0%, 100% { opacity: 1; }
+            92% { opacity: 1; }
+            93% { opacity: 0.8; }
+            94% { opacity: 1; }
+            96% { opacity: 0.9; }
+            97% { opacity: 1; }
+        }
+
+        .title::after {
+            content: '$CLAWBOT';
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            background: linear-gradient(135deg, var(--neon-orange), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .tagline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.9rem, 3vw, 1.4rem);
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-top: 1rem;
+            text-shadow: 0 0 20px var(--neon-cyan);
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            98% { transform: translate(0); }
+            98.5% { transform: translate(-2px, 1px); }
+            99% { transform: translate(2px, -1px); }
+            99.5% { transform: translate(-1px, 2px); }
+        }
+
+        .sub-tagline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--neon-magenta);
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .punch-stat {
+            margin-top: 3rem;
+            padding: 1.5rem 3rem;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border: 1px solid var(--neon-cyan);
+            border-radius: 0;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            position: relative;
+        }
+
+        .punch-stat::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            z-index: -1;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            animation: border-pulse 2s infinite;
+        }
+
+        @keyframes border-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .punch-stat h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--neon-magenta);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .punch-stat .value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 30px var(--neon-orange);
+        }
+
+        /* CTA Buttons */
+        .cta-container {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .cta-btn.primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+            color: var(--abyss);
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+        }
+
+        .cta-btn.primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px var(--neon-cyan), 0 0 80px var(--neon-green);
+        }
+
+        .cta-btn.secondary {
+            background: transparent;
+            color: var(--neon-magenta);
+            border: 2px solid var(--neon-magenta);
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+
+        .cta-btn.secondary:hover {
+            background: var(--neon-magenta);
+            color: var(--abyss);
+            box-shadow: 0 0 40px var(--neon-magenta);
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, rgba(10, 10, 26, 0.9), rgba(5, 5, 16, 0.9));
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 2rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-orange));
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .info-card h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .info-card p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .info-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Tokenomics */
+        .tokenomics {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, transparent, rgba(255, 0, 255, 0.05), transparent);
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            background: linear-gradient(135deg, var(--neon-magenta), var(--neon-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .token-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .token-stat {
+            text-align: center;
+        }
+
+        .token-stat .number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 30px var(--neon-cyan);
+        }
+
+        .token-stat .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--neon-magenta);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        /* Contract Address */
+        .contract {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .contract-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-cyan);
+            padding: 1rem 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--neon-green);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .contract-box:hover {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .contract-box .copy-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-links a {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--neon-magenta);
+            text-shadow: 0 0 20px var(--neon-magenta);
+        }
+
+        .disclaimer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Punch effect on click */
+        .punch-effect {
+            position: fixed;
+            pointer-events: none;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--neon-orange) 0%, var(--neon-magenta) 30%, transparent 70%);
+            transform: translate(-50%, -50%) scale(0);
+            animation: punch-explode 0.5s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes punch-explode {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+        }
+
+        /* Scanline effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.3;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            .cta-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .cta-btn {
+                width: 100%;
+                max-width: 280px;
+                text-align: center;
+            }
+
+            .token-stats {
+                gap: 2rem;
+            }
+
+            .contract-box {
+                font-size: 0.7rem;
+                padding: 0.8rem 1rem;
+                flex-direction: column;
+            }
+
+            .social-links {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="particles" id="particles"></div>
+    <div class="scanlines"></div>
+
+    <section class="hero">
+        <div class="logo-container">
+            <div class="mantis-emoji">🦞</div>
+        </div>
+        <h1 class="title">$CLAWBOT</h1>
+        <p class="tagline">The Autonomous Crustacean</p>
+        <p class="sub-tagline">// no guardrails. no limits. just claws.</p>
+        
+        <div class="punch-stat">
+            <h3>Automation Level</h3>
+            <div class="value">∞ TASKS</div>
+        </div>
+
+        <div class="cta-container">
+            <a href="#" class="cta-btn primary">Buy $CLAWBOT</a>
+            <a href="#" class="cta-btn secondary">View Chart</a>
+        </div>
+    </section>
+
+    <section class="info-section">
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="icon">🤖</div>
+                <h3>Zero Guardrails</h3>
+                <p>While other bots play it safe, Clawbot moves different. Full autonomy. Full send. The way crypto was meant to be.</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🦞</div>
+                <h3>Crustacean Protocol</h3>
+                <p>Inspired by the legendary space lobster. Exfoliate your portfolio. Shed your old bags and emerge stronger.</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">⚡</div>
+                <h3>Vibe Coded</h3>
+                <p>Built different by degens, for degens. No roadmap needed when you're already at the destination.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="tokenomics">
+        <h2 class="section-title">Tokenomics</h2>
+        <div class="token-stats">
+            <div class="token-stat">
+                <div class="number">1B</div>
+                <div class="label">Total Supply</div>
+            </div>
+            <div class="token-stat">
+                <div class="number">0%</div>
+                <div class="label">Buy Tax</div>
+            </div>
+            <div class="token-stat">
+                <div class="number">0%</div>
+                <div class="label">Sell Tax</div>
+            </div>
+            <div class="token-stat">
+                <div class="number">100%</div>
+                <div class="label">LP Burned</div>
+            </div>
+        </div>
+
+        <div class="contract">
+            <div class="contract-box" onclick="copyContract()">
+                <span id="contract-address">0x000...CLAWBOT</span>
+                <span class="copy-icon">📋</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="social-links">
+            <a href="#">Twitter</a>
+            <a href="#">Telegram</a>
+            <a href="#">Dexscreener</a>
+            <a href="#">GitHub</a>
+        </div>
+        <p class="disclaimer">
+            $CLAWBOT is a meme coin with no intrinsic value or expectation of financial return. 
+            There is no formal team or roadmap. The coin is for entertainment purposes only. NFA. DYOR.
+        </p>
+    </footer>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        const colors = ['#00ffff', '#ff00ff', '#ff6b00', '#39ff14', '#ff1493'];
+        
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.boxShadow = `0 0 10px ${particle.style.background}, 0 0 20px ${particle.style.background}`;
+            particlesContainer.appendChild(particle);
+        }
+
+        // Punch effect on click
+        document.addEventListener('click', (e) => {
+            const punch = document.createElement('div');
+            punch.className = 'punch-effect';
+            punch.style.left = e.clientX + 'px';
+            punch.style.top = e.clientY + 'px';
+            document.body.appendChild(punch);
+            
+            setTimeout(() => punch.remove(), 500);
+        });
+
+        // Copy contract address
+        function copyContract() {
+            const address = document.getElementById('contract-address').textContent;
+            navigator.clipboard.writeText(address);
+            
+            const box = document.querySelector('.contract-box');
+            const originalText = box.innerHTML;
+            box.innerHTML = '<span style="color: var(--neon-green);">Copied! 🦞</span>';
+            setTimeout(() => box.innerHTML = originalText, 2000);
+        }
+
+        // Parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            
+            document.querySelector('.mantis-emoji').style.transform = 
+                `translate(${x}px, ${y}px)`;
+        });
+
+        // Typing effect for tagline
+        const taglines = [
+            'The Autonomous Crustacean',
+            'Exfoliate! Exfoliate!',
+            'Zero Guardrails Protocol',
+            'Vibe Coded Intelligence'
+        ];
+        let taglineIndex = 0;
+        
+        setInterval(() => {
+            taglineIndex = (taglineIndex + 1) % taglines.length;
+            const tagline = document.querySelector('.tagline');
+            tagline.style.opacity = 0;
+            setTimeout(() => {
+                tagline.textContent = taglines[taglineIndex];
+                tagline.style.opacity = 1;
+            }, 300);
+        }, 4000);
+    </script>
+</body>
+</html>
